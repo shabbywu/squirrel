@@ -68,7 +68,7 @@ public:
     {
         _HashNode *n = &_nodes[hash];
         do{
-            if(_rawval(n->key) == _rawval(key) && sq_type(n->key) == sq_type(key)){
+            if(SameObjectValue(n->key,key)){
                 return n;
             }
         }while((n = n->next));

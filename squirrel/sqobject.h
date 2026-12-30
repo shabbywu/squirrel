@@ -153,6 +153,16 @@ struct SQObjectPtr;
 #define _refcounted(obj) ((obj)._unVal.pRefCounted)
 #define _rawval(obj) ((obj)._unVal.raw)
 
+// sq305 can use 32-bit script numbers on a 64-bit host. Only scalar
+// values may be compared through the numeric-width raw union member.
+inline bool SameObjectValue(const SQObject &a, const SQObject &b)
+{
+    if(sq_type(a) != sq_type(b)) return false;
+    if(ISREFCOUNTED(sq_type(a))) return _refcounted(a) == _refcounted(b);
+    if(sq_type(a) == OT_USERPOINTER) return _userpointer(a) == _userpointer(b);
+    return _rawval(a) == _rawval(b);
+}
+
 #define _stringval(obj) (obj)._unVal.pString->_val
 #define _userdataval(obj) ((SQUserPointer)sq_aligning((obj)._unVal.pUserData + 1))
 
