@@ -83,7 +83,7 @@ void DumpLiteral(SQObjectPtr &o)
         case OT_FLOAT: scprintf(_SC("{%f}"),_float(o));break;
         case OT_INTEGER: scprintf(_SC("{") _PRINT_INT_FMT _SC("}"),_integer(o));break;
         case OT_BOOL: scprintf(_SC("%s"),_integer(o)?_SC("true"):_SC("false"));break;
-        default: scprintf(_SC("(%s %p)"),GetTypeName(o),(void*)_rawval(o));break; break; //shut up compiler
+        default: scprintf(_SC("(%s %p)"),GetTypeName(o),sq_type(o) == OT_NULL ? (void*)NULL : _userpointer(o));break; break; //shut up compiler
     }
 }
 

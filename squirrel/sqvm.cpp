@@ -202,7 +202,7 @@ bool SQVM::ObjCmp(const SQObjectPtr &o1,const SQObjectPtr &o2,SQInteger &result)
 {
     SQObjectType t1 = sq_type(o1), t2 = sq_type(o2);
     if(t1 == t2) {
-        if(_rawval(o1) == _rawval(o2))_RET_SUCCEED(0);
+        if(SameObjectValue(o1,o2))_RET_SUCCEED(0);
         SQObjectPtr res;
         switch(t1){
         case OT_STRING:
@@ -307,7 +307,8 @@ bool SQVM::ToString(const SQObjectPtr &o,SQObjectPtr &res)
             }
         }
     default:
-        scsprintf(_sp(rsl(sizeof(void*)+20)),_SC("(%s : 0x%p)"),GetTypeName(o),(void*)_rawval(o));
+        scsprintf(_sp(rsl(2*sizeof(void*)+24)),_SC("(%s : 0x%p)"),GetTypeName(o),
+                  sq_type(o) == OT_NULL ? (void*)NULL : _userpointer(o));
     }
     res = SQString::Create(_ss(this),_spval);
     return true;
@@ -629,7 +630,7 @@ bool SQVM::CLASS_OP(SQObjectPtr &target,SQInteger baseclass,SQInteger attributes
 bool SQVM::IsEqual(const SQObjectPtr &o1,const SQObjectPtr &o2,bool &res)
 {
     if(sq_type(o1) == sq_type(o2)) {
-        res = (_rawval(o1) == _rawval(o2));
+        res = SameObjectValue(o1,o2);
     }
     else {
         if(sq_isnumeric(o1) && sq_isnumeric(o2)) {
@@ -644,6 +645,8 @@ bool SQVM::IsEqual(const SQObjectPtr &o1,const SQObjectPtr &o2,bool &res)
 
 bool SQVM::IsFalse(SQObjectPtr &o)
 {
+    if(ISREFCOUNTED(sq_type(o))) return false;
+    if(sq_type(o) == OT_USERPOINTER) return _userpointer(o) == NULL;
     if(((sq_type(o) & SQOBJECT_CANBEFALSE)
         && ( ((sq_type(o) == OT_FLOAT) && (_float(o) == SQFloat(0.0))) ))
 #if !defined(SQUSEDOUBLE) || (defined(SQUSEDOUBLE) && defined(_SQ64))
